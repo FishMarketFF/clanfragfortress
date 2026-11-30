@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clan Frag Fortress [FF]</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Share+Tech+Mono&family=Metal+Mania&display=swap');
+
+  :root {
+    --blood: #8b0000;
+    --red: #cc1100;
+    --bright-red: #ff2200;
+    --steel: #aaaaaa;
+    --dark-steel: #555555;
+    --gold: #cc9900;
+    --bg: #000000;
+    --bg2: #0a0a0a;
+    --panel: #0d0d0d;
+    --border: #2a2a2a;
+    --text: #cccccc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    min-height: 100vh;
+    background-image: 
+      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.01) 2px, rgba(255,255,255,0.01) 4px),
+      repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(255,255,255,0.005) 2px, rgba(255,255,255,0.005) 4px);
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.15) 0px,
+      rgba(0,0,0,0.15) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  #wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+    border-left: 2px solid var(--blood);
+    border-right: 2px solid var(--blood);
+    min-height: 100vh;
+    background: var(--bg2);
+  }
+
+  #header {
+    text-align: center;
+    background: #000;
+    border-bottom: 3px solid var(--blood);
+    padding: 20px 10px 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(139,0,0,0.15) 0%, transparent 70%);
+  }
+
+  #logo-img {
+    width: 340px;
+    max-width: 90%;
+    filter: drop-shadow(0 0 20px rgba(200,0,0,0.6));
+    position: relative;
+    z-index: 1;
+  }
+
+  #header-tagline {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--steel);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 6px;
+    position: relative;
+    z-index: 1;
+  }
+
+  #header-tagline span { color: var(--red); }
+
+  #nav {
+    background: #050505;
+    border-bottom: 2px solid #1a0000;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-item { position: relative; }
+
+  .nav-btn {
+    display: block;
+    padding: 10px 18px;
+    color: var(--steel);
+    background: transparent;
+    border: none;
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-right: 1px solid #1a0000;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+
+  .nav-btn:hover, .nav-btn.active {
+    background: #1a0000;
+    color: var(--bright-red);
+    text-shadow: 0 0 8px rgba(255,34,0,0.5);
+  }
+
+  .nav-btn::before { content: '> '; color: var(--blood); opacity: 0; transition: opacity 0.15s; }
+  .nav-btn:hover::before, .nav-btn.active::before { opacity: 1; }
+
+  .dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #050505;
+    border: 1px solid var(--blood);
+    border-top: none;
+    min-width: 200px;
+    z-index: 200;
+  }
+
+  .nav-item:hover .dropdown { display: block; }
+
+  .dropdown a {
+    display: block;
+    padding: 8px 16px;
+    color: var(--steel);
+    text-decoration: none;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #1a1a1a;
+    transition: all 0.1s;
+  }
+
+  .dropdown a:hover {
+    background: #1a0000;
+    color: var(--bright-red);
+    padding-left: 22px;
+  }
+
+  #content { display: flex; gap: 0; }
+
+  #sidebar {
+    width: 180px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 14px 0;
+    background: #070707;
+  }
+
+  .sidebar-section { margin-bottom: 20px; }
+
+  .sidebar-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blood);
+    padding: 4px 12px;
+    border-bottom: 1px solid #1a0000;
+    margin-bottom: 6px;
+  }
+
+  .sidebar-link {
+    display: block;
+    padding: 5px 12px;
+    color: var(--dark-steel);
+    text-decoration: none;
+    font-size: 11px;
+    transition: all 0.1s;
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .sidebar-link::before { content: ':: '; color: #333; }
+  .sidebar-link:hover { color: var(--red); background: rgba(139,0,0,0.08); }
+  .sidebar-link:hover::before { color: var(--blood); }
+
+  #main {
+    flex: 1;
+    padding: 20px;
+    min-height: 600px;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .section-header {
+    font-family: 'Oswald', sans-serif;
+    font-size: 22px;
+    color: var(--red);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    border-bottom: 2px solid var(--blood);
+    padding-bottom: 6px;
+    margin-bottom: 16px;
+    text-shadow: 0 0 12px rgba(200,0,0,0.4);
+  }
+
+  .section-header span { color: var(--steel); font-size: 14px; letter-spacing: 1px; }
+
+  .clan-intro {
+    background: #0a0a0a;
+    border: 1px solid #1a0000;
+    border-left: 4px solid var(--blood);
+    padding: 16px;
+    margin-bottom: 20px;
+    line-height: 1.7;
+    color: #b0b0b0;
+  }
+
+  .clan-intro p { margin-bottom: 10px; }
+  .clan-intro p:last-child { margin-bottom: 0; }
+
+  .highlight { color: var(--red); font-weight: bold; }
+  .highlight-gold { color: var(--gold); }
+
+  .news-box { border: 1px solid var(--border); margin-bottom: 14px; }
+
+  .news-header {
+    background: #0f0f0f;
+    border-bottom: 1px solid var(--border);
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .news-date { color: var(--blood); font-size: 11px; }
+  .news-author { color: var(--gold); font-size: 11px; }
+
+  .news-body { padding: 12px; line-height: 1.65; color: #aaa; font-size: 12px; }
+
+  .classes-intro { color: #999; margin-bottom: 18px; line-height: 1.6; }
+
+  .classes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .class-card {
+    background: #080808;
+    border: 1px solid #1e1e1e;
+    border-top: 2px solid var(--blood);
+    padding: 14px 10px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .class-card:hover {
+    border-color: var(--red);
+    background: #100000;
+    box-shadow: 0 0 16px rgba(139,0,0,0.3);
+  }
+
+  .class-icon { font-size: 36px; margin-bottom: 8px; display: block; }
+
+  .class-name {
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .class-desc { font-size: 10px; color: #666; line-height: 1.5; }
+
+  .class-stats { margin-top: 8px; font-size: 10px; color: #555; }
+  .class-stats span { color: var(--steel); }
+
+  .timeline { border-left: 2px solid var(--blood); margin-left: 10px; padding-left: 20px; }
+
+  .timeline-event { position: relative; margin-bottom: 28px; }
+
+  .timeline-event::before {
+    content: '';
+    position: absolute;
+    left: -27px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    background: var(--blood);
+    border: 2px solid var(--red);
+    transform: rotate(45deg);
+  }
+
+  .timeline-year { font-family: 'Oswald', sans-serif; font-size: 20px; color: var(--red); letter-spacing: 2px; margin-bottom: 4px; }
+  .timeline-event-title { font-family: 'Oswald', sans-serif; color: var(--gold); font-size: 13px; letter-spacing: 1px; margin-bottom: 6px; }
+  .timeline-text { color: #999; line-height: 1.65; font-size: 12px; }
+
+  .roster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+  .player-card {
+    background: #080808;
+    border: 1px solid #1e1e1e;
+    border-top: 2px solid var(--dark-steel);
+    padding: 14px;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+
+  .player-card.founder { border-top-color: var(--gold); }
+
+  .player-card:hover { border-color: var(--steel); background: #0c0c0c; }
+
+  .player-avatar {
+    width: 160px;
+    height: 220px;
+    background: #111;
+    border: 2px solid #2a2a2a;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    overflow: hidden;
+  }
+
+  .player-avatar img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
+
+  .player-tag { color: var(--red); font-family: 'Oswald', sans-serif; font-size: 15px; letter-spacing: 1px; }
+  .player-alias { color: #666; font-size: 10px; margin-top: 2px; margin-bottom: 6px; }
+
+  .player-role {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid #2a2a2a;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #555;
+  }
+
+  .player-card.founder .player-role { border-color: var(--gold); color: var(--gold); }
+
+  .roster-add-note { margin-top: 16px; color: #444; font-size: 10px; border: 1px dashed #222; padding: 10px; text-align: center; }
+
+  .links-section { margin-bottom: 28px; }
+
+  .links-section-title {
+    font-family: 'Oswald', sans-serif;
+    color: var(--steel);
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border-bottom: 1px solid #1a1a1a;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+  }
+
+  .link-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #080808;
+    border: 1px solid #1a1a1a;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    transition: all 0.15s;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .link-card:hover { border-color: var(--blood); background: #100000; }
+
+  .link-icon { font-size: 24px; width: 40px; text-align: center; flex-shrink: 0; }
+
+  .link-name { font-family: 'Oswald', sans-serif; color: var(--red); font-size: 14px; letter-spacing: 1px; margin-bottom: 2px; }
+  .link-desc { color: #666; font-size: 10px; }
+  .link-url { color: #444; font-size: 10px; margin-top: 2px; }
+
+  #footer {
+    background: #000;
+    border-top: 2px solid var(--blood);
+    padding: 12px 20px;
+    text-align: center;
+    color: #333;
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  #footer span { color: var(--blood); }
+
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .blink { animation: blink 1s infinite; }
+
+  #ticker { background: #000; border-bottom: 1px solid #1a0000; padding: 4px 0; overflow: hidden; white-space: nowrap; }
+  #ticker-inner { display: inline-block; animation: scroll-left 35s linear infinite; font-size: 10px; color: var(--blood); letter-spacing: 2px; }
+  @keyframes scroll-left { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
+
+  .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--blood), transparent); margin: 18px 0; }
+
+  .sub-nav { display: flex; gap: 0; margin-bottom: 20px; border: 1px solid #1a0000; overflow: hidden; }
+
+  .sub-nav-btn {
+    padding: 7px 14px;
+    background: #050505;
+    border: none;
+    border-right: 1px solid #1a0000;
+    color: #666;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.1s;
+    text-transform: uppercase;
+  }
+
+  .sub-nav-btn:hover, .sub-nav-btn.active { background: #1a0000; color: var(--red); }
+
+  .sub-page { display: none; }
+  .sub-page.active { display: block; }
+
+  /* ===== MOBILE RESPONSIVE ===== */
+  @media (max-width: 650px) {
+
+    #wrapper {
+      border-left: none;
+      border-right: none;
+    }
+
+    #logo-img { width: 220px; }
+
+    #header-tagline { font-size: 9px; letter-spacing: 1px; }
+
+    /* Nav scrolls horizontally */
+    #nav {
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .nav-btn {
+      padding: 10px 10px;
+      font-size: 10px;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .nav-btn::before { content: ''; }
+
+    /* Hide dropdown on mobile - not touch friendly */
+    .dropdown { display: none !important; }
+
+    /* Stack sidebar below nav, hide it on very small screens */
+    #content { flex-direction: column; }
+
+    #sidebar {
+      width: 100%;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+    }
+
+    .sidebar-section {
+      flex: 1 1 50%;
+      margin-bottom: 10px;
+      min-width: 140px;
+    }
+
+    .sidebar-title { font-size: 9px; }
+
+    .sidebar-link { font-size: 10px; padding: 4px 10px; }
+
+    /* Info text in sidebar smaller */
+    #sidebar div[style] { font-size: 9px !important; }
+
+    #main { padding: 12px; }
+
+    /* Section headers */
+    .section-header { font-size: 16px; letter-spacing: 1px; }
+
+    /* Roster - single column */
+    .roster-grid { grid-template-columns: 1fr; max-width: 220px; margin: 0 auto; }
+
+    .player-avatar { width: 130px; height: 180px; }
+
+    /* Timeline */
+    .timeline { margin-left: 6px; padding-left: 14px; }
+
+    .timeline-event::before { left: -21px; width: 8px; height: 8px; }
+
+    .timeline-year { font-size: 16px; }
+
+    /* Sub nav */
+    .sub-nav { flex-wrap: wrap; }
+    .sub-nav-btn { font-size: 9px; padding: 6px 10px; flex: 1 1 auto; }
+
+    /* News */
+    .news-header { flex-direction: column; align-items: flex-start; gap: 2px; }
+
+    /* Links */
+    .link-card { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; }
+    .link-icon { width: auto; font-size: 20px; }
+
+    /* Footer */
+    #footer { font-size: 9px; letter-spacing: 1px; padding: 10px; }
+
+    /* Ticker */
+    #ticker-inner { font-size: 9px; }
+
+    /* Clan intro */
+    .clan-intro { font-size: 12px; }
+  }
+
+  /* ===== CONTACT PAGE ===== */
+  .contact-intro {
+    color: #999;
+    margin-bottom: 20px;
+    line-height: 1.65;
+    font-size: 12px;
+    border-left: 4px solid var(--blood);
+    padding: 10px 14px;
+    background: #0a0a0a;
+  }
+
+  .contact-form {
+    background: #080808;
+    border: 1px solid #1a0000;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-row {
+    margin-bottom: 16px;
+  }
+
+  .form-label {
+    display: block;
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--steel);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .form-label span { color: var(--blood); }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: #050505;
+    border: 1px solid #2a2a2a;
+    border-left: 3px solid var(--blood);
+    color: #ccc;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--red);
+    background: #0a0000;
+  }
+
+  .form-select {
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .form-select option { background: #050505; }
+
+  .form-textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.5;
+  }
+
+  .form-submit {
+    background: #1a0000;
+    border: 2px solid var(--blood);
+    color: var(--steel);
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 10px 28px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .form-submit:hover {
+    background: var(--blood);
+    color: #fff;
+    text-shadow: 0 0 8px rgba(255,0,0,0.5);
+  }
+
+  .form-row-half {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .contact-gif-section {
+    text-align: center;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #1a1a1a;
+  }
+
+  .contact-gif-section img {
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 10px rgba(200,0,0,0.3));
+  }
+
+  .contact-gif-caption {
+    font-family: 'Oswald', sans-serif;
+    color: var(--blood);
+    font-size: 13px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 650px) {
+    .form-row-half { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="wrapper">
+
+  <div id="ticker">
+    <span id="ticker-inner">
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*** CLAN FRAG FORTRESS [FF] *** ESTABLISHED 2007 *** CANADIAN QUAKEWORLD CLAN *** QUAKEWORLD TEAM FORTRESS :: TEAM FORTRESS CLASSIC :: QUAKE 3 ARENA CTF :: QUAKE LIVE CTF *** SERVERS HOSTED BY FishMarket[FF] *** JOIN US ON DISCORD *** FRAGGIN' SINCE 2007 &mdash; STILL STANDING ***&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    </span>
+  </div>
+
+  <div id="header">
+    <img id="logo-img" src="logo.png" alt="Clan Frag Fortress">
+    <div id="header-tagline">
+      <span>[FF]</span> :: CANADIAN QUAKEWORLD CLAN :: FOUNDED 2007 :: <span>[FF]</span>
+    </div>
+  </div>
+
+  <div id="nav">
+    <div class="nav-item">
+      <button class="nav-btn active" onclick="showPage('home', this)">Home</button>
+    </div>
+
+    <div class="nav-item">
+      <button class="nav-btn" onclick="showPage('history', this)">History</button>
+      <div class="dropdown">
+        <a href="#" onclick="showPage('history',null);showSubPage('founding');return false;">&rsaquo; Founding (2007)</a>
+        <a href="#" onclick="showPage('history',null);showSubPage('expansion');return false;">&rsaquo; QWTF Years (2008&ndash;2011)</a>
+        <a href="#" onclick="showPage('history',null);showSubPage('decline');return false;">&rsaquo; The Disbanding (2014)</a>
+        <a href="#" onclick="showPage('history',null);showSubPage('legacy');return false;">&rsaquo; Legacy</a>
+      </div>
+    </div>
+    <div class="nav-item">
+      <button class="nav-btn" onclick="showPage('roster', this)">Roster</button>
+    </div>
+    <div class="nav-item">
+      <button class="nav-btn" onclick="showPage('links', this)">Servers &amp; Links</button>
+    </div>
+    <div class="nav-item">
+      <button class="nav-btn" onclick="showPage('contact', this)">Contact</button>
+    </div>
+  </div>
+
+  <div id="content">
+    <div id="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Navigation</div>
+        <button class="sidebar-link" onclick="showPage('home',null)">Home</button>
+        <button class="sidebar-link" onclick="showPage('history',null)">History</button>
+        <button class="sidebar-link" onclick="showPage('roster',null)">Roster</button>
+        <button class="sidebar-link" onclick="showPage('links',null)">Servers &amp; Links</button>
+        <button class="sidebar-link" onclick="showPage('contact',null)">Contact</button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Clan Info</div>
+        <div style="padding: 4px 12px; font-size:10px; color:#555; line-height:1.8;">
+          Tag: <span style="color:var(--red)">[FF]</span><br>
+          Founded: <span style="color:#888">2007</span><br>
+          Country: <span style="color:#888">&#x1F1E8;&#x1F1E6; Canada</span><br>
+          Games:<br>
+          <span style="color:#666; font-size:9px;">
+          &rsaquo; QWTF<br>
+          &rsaquo; TFC<br>
+          &rsaquo; Q3A CTF<br>
+          &rsaquo; Quake Live CTF
+          </span>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Status</div>
+        <div style="padding: 6px 12px; font-size:10px; color:#555; line-height:1.8;">
+          <span style="color:var(--red)">&#9632;</span> Servers: <span style="color:#4caf50">ONLINE</span><br>
+          <span style="color:var(--red)">&#9632;</span> Discord: <span style="color:#4caf50">ACTIVE</span><br>
+          <span style="color:var(--red)">&#9632;</span> Founder: <span style="color:#888">FishMarket</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="main">
+
+      <!-- HOME -->
+      <div id="page-home" class="page active">
+        <div class="section-header">Welcome to Clan Frag Fortress <span>// [FF]</span></div>
+        <div class="clan-intro">
+          <p>
+            <span class="highlight">[FF] Clan Frag Fortress</span> is a 
+            <span class="highlight-gold">Canadian Quakeworld</span> clan established in 
+            <span class="highlight">2007</span> by <span class="highlight-gold">R-PWNS</span>, 
+            now known as <span class="highlight-gold">FishMarket</span>. Born out of the competitive 
+            QWTF scene, Frag Fortress was built on good vibes, solid teamwork 
+            and old-school Quake spirit.
+          </p>
+          <p>
+            FishMarket continues to play today and actively 
+            <span class="highlight">hosts multiple QuakeTF servers</span> to keep the community alive. 
+            Whether you're a veteran of the fortress or a fresh grunt, this is your home.
+          </p>
+          <p style="color:#555;"><span class="blink">&#9608;</span> <em>"Frag first. Ask questions never."</em></p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section-header" style="font-size:16px;">News <span>// latest dispatches</span></div>
+        <div class="news-box">
+          <div class="news-header">
+            <span class="news-date">2026.08.11</span>
+            <span class="news-author">posted by FishMarket[FF]</span>
+          </div>
+          <div class="news-body">
+            today is tavern tuesday!! this will be the last beta test for QuakeWorld Snipe Arena, a new QuakeWorld mod made by me! check out the links for the ip/port and come play! - Free Fish
+          </div>
+        </div>
+        <div class="news-box">
+          <div class="news-header">
+            <span class="news-date">2026.06.17</span>
+            <span class="news-author">posted by FishMarket[FF]</span>
+          </div>
+          <div class="news-body">
+            New mod for Quakeworld called Snipe Arena. Check out the links page for the connect ip/port. Every Tavern Tuesdays!!
+-Free Fish
+          </div>
+        </div>
+        <div class="news-box">
+          <div class="news-header">
+            <span class="news-date">2026.05.20</span>
+            <span class="news-author">posted by FishMarket[FF]</span>
+          </div>
+          <div class="news-body">
+            BIG THANK YOU TO EVERYONE WHO JOINED TONIGHT ON THIS WEEKS TAVERN TUESDAY WITH ETF!!!
+Voice chat was active, server was poppin, it was a blast. Shoutout to the people of the Clan Prozac Discord server, yall keep the games 
+alive and with the support of Tavern Tuesdays; really keeps the spirit of Clan Frag Fortress going.
+
+-Free Fish
+          </div>
+        </div>
+        <div class="news-box">
+          <div class="news-header">
+            <span class="news-date">2026.05.19</span>
+            <span class="news-author">posted by [FF]FishMarket</span>
+          </div>
+          <div class="news-body">
+            Built a site manager program to easily modify things, as well as read messages and post news updates! Bringing Clan Frag Fortress back!
+          </div>
+        </div>
+
+
+
+
+        <div class="divider"></div>
+        <div style="text-align:center; color:#333; font-size:10px; letter-spacing:2px;">
+          &#9472;&#9472;&#9472; [FF] CLAN FRAG FORTRESS &#9472;&#9472;&#9472; CANADA &#9472;&#9472;&#9472; SINCE 2007 &#9472;&#9472;&#9472;
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div id="page-history" class="page">
+        <div class="section-header">Clan History <span>// the chronicle of [FF]</span></div>
+        <div class="sub-nav">
+          <button class="sub-nav-btn active" onclick="showSubPage('founding', this)">Founding</button>
+          <button class="sub-nav-btn" onclick="showSubPage('expansion', this)">QWTF Years</button>
+          <button class="sub-nav-btn" onclick="showSubPage('decline', this)">Disbanding</button>
+          <button class="sub-nav-btn" onclick="showSubPage('legacy', this)">Legacy</button>
+        </div>
+
+        <div id="subpage-founding" class="sub-page active">
+          <div class="timeline">
+            <div class="timeline-event">
+              <div class="timeline-year">2007</div>
+              <div class="timeline-event-title">Late to the Party</div>
+              <div class="timeline-text">
+                Clan Frag Fortress was founded in 2007 by a Canadian QuakeWorld Team Fortress player known at the time as
+                <strong style="color:#ccc">R-PWNS</strong>, now <strong style="color:#ccc">FishMarket</strong>. The timing
+                could have been better &mdash; [FF] arrived near the end of the QW clan era, just as most of the scene was
+                packing up and moving on to newer games. The release of <strong style="color:#ccc">Team Fortress 2</strong>
+                that same year didn't help either, pulling even more players away from the classic QWTF servers.
+              </div>
+            </div>
+            <div class="timeline-event">
+              <div class="timeline-year">2007&ndash;2008</div>
+              <div class="timeline-event-title">Good Vibes First</div>
+              <div class="timeline-text">
+                [FF] was never about chasing the top tier. As one of the newest clans on the scene, the goal was to gather
+                as many people as possible &mdash; players who brought good vibes and something of their own to the clan.
+                That didn't mean the clan couldn't play: [FF] built a solid roster across the classes, and at its peak the
+                clan counted around <strong style="color:#ccc">30 members</strong> spread across Canada and the USA.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="subpage-expansion" class="sub-page">
+          <div class="timeline">
+            <div class="timeline-event">
+              <div class="timeline-year">2008&ndash;2011</div>
+              <div class="timeline-event-title">Home Turf: The QWTF Servers</div>
+              <div class="timeline-text">
+                QuakeWorld Team Fortress was always home. [FF] members could be found on servers like
+                <strong style="color:#ccc">ZAP</strong>, <strong style="color:#ccc">Catch22</strong> and
+                <strong style="color:#ccc">PHOENIXLABS</strong>, playing more than just vanilla TF &mdash; the clan
+                regularly jumped into <strong style="color:#ccc">MegaTF</strong> and
+                <strong style="color:#ccc">CustomTF</strong> as well, wherever there were people to frag.
+              </div>
+            </div>
+            <div class="timeline-event">
+              <div class="timeline-year">2009&ndash;2011</div>
+              <div class="timeline-event-title">Branching Out</div>
+              <div class="timeline-text">
+                The clan carried its class-based roster over to <strong style="color:#ccc">Team Fortress Classic</strong>
+                in 2009, then pushed into <strong style="color:#ccc">Quake III Arena CTF</strong> in 2010 and
+                <strong style="color:#ccc">Quake Live CTF</strong> in 2011, aiming for a more skill-focused style of play.
+                But keeping multiple [FF] branches going was tough. Members were spread across two countries with big
+                age gaps, and everyone wanted to play a different flavour of Quake or TF at the same time &mdash; so full
+                teams rarely came together outside of QuakeWorld.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="subpage-decline" class="sub-page">
+          <div class="timeline">
+            <div class="timeline-event">
+              <div class="timeline-year">2012&ndash;2013</div>
+              <div class="timeline-event-title">Running on Fumes</div>
+              <div class="timeline-text">
+                FishMarket was still in middle school while trying to run the clan, with no other admins to share the
+                load. Members pitched in where they could &mdash; setting up servers and configs for everyone &mdash; but
+                nobody wanted to take on the responsibility of running a community of 30. Between disagreements over which
+                games to play and the wider QW scene shrinking, the roster slowly thinned.
+              </div>
+            </div>
+            <div class="timeline-event">
+              <div class="timeline-year">2014</div>
+              <div class="timeline-event-title">Lost Contact</div>
+              <div class="timeline-text">
+                Then came the shutdowns of <strong style="color:#ccc">GameSpy</strong> and
+                <strong style="color:#ccc">XFire</strong>, and the clan took a hard hit. With them gone, organizing matches
+                or setting times became nearly impossible &mdash; the only way to find out if anyone from the clan was online
+                was to check <strong style="color:#ccc">quakeservers.net</strong> and hope to spot an [FF] tag. One by one
+                the members drifted away, until only the founder, <strong style="color:#ccc">FishMarket</strong>, remained.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="subpage-legacy" class="sub-page">
+          <div class="timeline">
+            <div class="timeline-event">
+              <div class="timeline-year">2014 &rarr; Present</div>
+              <div class="timeline-event-title">From Player to Modder</div>
+              <div class="timeline-text">
+                FishMarket never left QuakeWorld. Today he's a <strong style="color:#ccc">QuakeC coder and modder</strong>:
+                he developed his own mod, <strong style="color:#ccc">Snipe Arena</strong>, helps with the development of
+                <strong style="color:#ccc">Prozac CustomTF</strong>, and assists the developers of
+                <strong style="color:#ccc">MegaTF</strong>. He also hosts servers for anyone who wants to frag, keeping
+                the spirit of Clan Frag Fortress alive.
+              </div>
+            </div>
+            <div class="timeline-event">
+              <div class="timeline-year">Always</div>
+              <div class="timeline-event-title">RIP the Original [FF] &mdash; Here's to the New Era</div>
+              <div class="timeline-text">
+                Clan Frag Fortress was never about being the top clan. It was about good vibes, showing up, fragging hard,
+                and getting as many people as possible playing together. Rest in peace to the original Clan Frag Fortress
+                &mdash; and here's to the new era.
+                <strong style="color:var(--red)">[FF] forever.</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROSTER -->
+      <div id="page-roster" class="page">
+        <div class="section-header">Active Roster <span>// [FF] members</span></div>
+        <div class="roster-grid">
+          <div class="player-card founder">
+            <div class="player-avatar"><img src="fishmarket.png" alt="FishMarket"></div>
+            <div class="player-tag">FishMarket[FF]</div>
+            <div class="player-alias">formerly: R-PWNS</div>
+            <div class="player-role">Founder</div>
+          </div>
+
+          <div class="player-card">
+            <div class="player-avatar"><img src="stallion.png" alt="STALLION"></div>
+            <div class="player-tag">]STALLION[</div>
+            <div class="player-alias">&nbsp;</div>
+            <div class="player-role">Honorary Member</div>
+          </div>
+
+        </div>
+
+
+      </div>
+
+      <!-- CONTACT -->
+      <div id="page-contact" class="page">
+        <div class="section-header">Contact [FF] <span>// get in touch</span></div>
+
+        <div class="contact-intro">
+          Whether you want to send a challenge, inquire about recruitment, request server info, 
+          or just get in touch &mdash; fill out the form below and FishMarket will get back to you. 
+          Include as much detail as you can.
+        </div>
+
+        <div class="contact-form">
+          <div class="form-row-half">
+            <div>
+              <label class="form-label">Your Name / Handle <span>*</span></label>
+              <input class="form-input" type="text" id="cf-name" placeholder="e.g. Quakeguy">
+            </div>
+            <div>
+              <label class="form-label">Your Clan Tag</label>
+              <input class="form-input" type="text" id="cf-clan" placeholder="e.g. [XYZ] or N/A">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label">Your Discord ID <span>*</span></label>
+            <input class="form-input" type="text" id="cf-discord" placeholder="e.g. quakeguy#0001 or 123456789012345678">
+          </div>
+
+          <div class="form-row">
+            <label class="form-label">Reason for Contact <span>*</span></label>
+            <select class="form-select" id="cf-reason">
+              <option value="" disabled selected>-- Select one --</option>
+              <option value="Challenge">&#9876; Send a Challenge</option>
+              <option value="Recruitment">&#9658; Recruitment / Joining</option>
+              <option value="Server Info">&#9632; Server Info</option>
+              <option value="News / Update">&#9670; News / Update</option>
+              <option value="General">&#9632; General Inquiry</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label">Message <span>*</span></label>
+            <textarea class="form-textarea" id="cf-message" placeholder="Include any relevant details — server preferences, challenge terms, questions, etc."></textarea>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label">Clan Site URL <span style="color:#444;">(optional)</span></label>
+            <input class="form-input" type="url" id="cf-clansite" placeholder="https://yourclan.com">
+          </div>
+
+          <div id="cf-status" style="margin-bottom:12px; font-size:11px; color:#666; min-height:16px;"></div>
+          <button class="form-submit" onclick="submitContactForm()">&gt;&gt; Send Message</button>
+        </div>
+
+        <div class="contact-gif-section">
+          <img src="quake-guy.gif" alt="Quake Guy">
+          <div class="contact-gif-caption">~ free fish ~</div>
+        </div>
+
+      </div>
+
+      <!-- LINKS -->
+      <div id="page-links" class="page">
+        <div class="section-header">Servers &amp; Links <span>// connect with [FF]</span></div>
+
+        
+        
+        <div class="links-section">
+          <div class="links-section-title">&rsaquo; Community</div>
+          <a class="link-card" href="https://discord.gg/fp9sSZ5" target="_blank">
+            <div class="link-icon">&#128172;</div>
+            <div class="link-info">
+              <div class="link-name">Official Discord Server</div>
+              <div class="link-desc">Chat with FishMarket and any active [FF] members. Server updates, match announcements, general Quake chat.</div>
+              <div class="link-url">discord.gg/fp9sSZ5</div>
+            </div>
+          </a>
+        </div>
+
+        <div class="links-section">
+          <div class="links-section-title">&rsaquo; Game Servers (hosted by FishMarket[FF])</div>
+          <div class="link-card" style="cursor:default;">
+            <div class="link-icon">🎮</div>
+            <div class="link-info">
+              <div class="link-name">Snipe Arena</div>
+              <div class="link-desc">Custom QW Sniper Mod</div>
+              <div class="link-url">147.185.221.194:56903</div>
+            </div>
+          </div>
+          <div class="link-card" style="cursor:default;">
+            <div class="link-icon">&#127918;</div>
+            <div class="link-info">
+              <div class="link-name">Quake 3 Team Fortress</div>
+              <div class="link-desc">Quake 3 TF Experimental Server.</div>
+              <div class="link-url">147.185.221.27:54755</div>
+            </div>
+          </div>
+          <div class="link-card" style="cursor:default;">
+            <div class="link-icon">&#127918;</div>
+            <div class="link-info">
+              <div class="link-name">Enemy Territory Fortress</div>
+              <div class="link-desc">Enemy Terrirory Team Fortress Experimental Server.</div>
+              <div class="link-url">147.185.221.19:41146</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="links-section">
+          <div class="links-section-title">&rsaquo; Quake Community Resources</div>
+          <a class="link-card" href="https://quakeworld.nu" target="_blank">
+            <div class="link-icon">&#127760;</div>
+            <div class="link-info">
+              <div class="link-name">QuakeWorld.nu</div>
+              <div class="link-desc">The central hub for the global QuakeWorld community.</div>
+              <div class="link-url">quakeworld.nu</div>
+            </div>
+          </a>
+          <a class="link-card" href="https://www.quakeworld.nu/wiki/Main_Page" target="_blank">
+            <div class="link-icon">&#128214;</div>
+            <div class="link-info">
+              <div class="link-name">QW Wiki</div>
+              <div class="link-desc">Documentation, history, and guides for all things QuakeWorld.</div>
+              <div class="link-url">quakeworld.nu/wiki</div>
+            </div>
+          </a>
+        </div>
+
+
+      </div>
+
+
+      </div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <span>[FF]</span> CLAN FRAG FORTRESS &mdash; FOUNDED 2007 BY R-PWNS (FISHMARKET) &mdash; CANADA &mdash; STILL FRAGGIN' <span>&bull;</span> &copy; 2007&ndash;2026 [FF]
+  </div>
+
+</div>
+
+<script>
+  function showPage(name, btnEl) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    if (btnEl) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+  }
+
+  function showSubPage(name, btnEl) {
+    document.querySelectorAll('.sub-page').forEach(p => p.classList.remove('active'));
+    document.getElementById('subpage-' + name).classList.add('active');
+    if (btnEl) {
+      document.querySelectorAll('.sub-nav-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+  }
+
+  async function submitContactForm() {
+    const name = document.getElementById('cf-name').value.trim();
+    const clan = document.getElementById('cf-clan').value.trim();
+    const discord = document.getElementById('cf-discord').value.trim();
+    const reason = document.getElementById('cf-reason').value;
+    const message = document.getElementById('cf-message').value.trim();
+    const clansite = document.getElementById('cf-clansite').value.trim();
+    const status = document.getElementById('cf-status');
+
+    if (!name || !discord || !reason || !message) {
+      status.style.color = '#cc1100';
+      status.textContent = '>> ERROR: Please fill in all required fields.';
+      return;
+    }
+
+    status.style.color = '#888';
+    status.textContent = '>> Sending...';
+
+    const payload = {
+      name, clan, discord, reason, message, clansite,
+      timestamp: new Date().toISOString(),
+      read: false
+    };
+
+    try {
+      // JSONBin.io - paste your Bin ID and ACCESS KEY (write-only) here
+      const BIN_ID = '6a0c1d3e6610dd3ae86bead6';
+      const ACCESS_KEY = '$2a$10$GEgEt.VaXkHwGfHleDynVOtTplHlmLL683O3BxL6FxOAN5AeO/Fxi';
+
+      // Read current messages first using Access Key
+      const getRes = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+        headers: { 'X-Access-Key': ACCESS_KEY }
+      });
+      const getData = await getRes.json();
+      const existing = getData.record?.messages || [];
+
+      // Append new message
+      existing.push(payload);
+
+      // Write back
+      const putRes = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Access-Key': ACCESS_KEY
+        },
+        body: JSON.stringify({ messages: existing })
+      });
+
+      if (!putRes.ok) throw new Error('Write failed: ' + putRes.status);
+
+      status.style.color = '#4caf50';
+      status.textContent = '>> Message sent. FishMarket will get back to you on Discord.';
+      document.getElementById('cf-name').value = '';
+      document.getElementById('cf-clan').value = '';
+      document.getElementById('cf-discord').value = '';
+      document.getElementById('cf-reason').value = '';
+      document.getElementById('cf-message').value = '';
+      document.getElementById('cf-clansite').value = '';
+
+    } catch(e) {
+      status.style.color = '#cc1100';
+      status.textContent = '>> ERROR: Could not send message. Try Discord directly.';
+    }
+  }
+</script>
+
+</body>
+</html>
